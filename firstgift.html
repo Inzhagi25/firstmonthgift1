@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For Rose 🌸</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Indie+Flower&display=swap" rel="stylesheet">
+<style>
+body {
+margin: 0;
+font-family: 'Indie Flower', cursive;
+background: #ffeef5;
+color: #4a3b47;
+overflow-x: hidden;
+}
+.page {
+/* Pages are hidden by default; visibility is controlled via JS + .show */
+display: none;
+padding:40px 20px;
+box-sizing:border-box;
+opacity:0;
+transform: translateY(10px);
+transition: opacity 700ms cubic-bezier(.22,.9,.34,1), transform 700ms cubic-bezier(.22,.9,.34,1);
+}
+.page.show {
+display: block;
+opacity: 1;
+transform: translateY(0);
+}
+button {
+padding:12px 26px;
+background:#ff9ecb;
+border:none;
+border-radius:25px;
+color:white;
+font-size:20px;
+cursor:pointer;
+margin-top:20px;
+font-family:'Pacifico', cursive;
+transition:0.4s;
+}
+button:hover { background:#ff7fb9; transform:scale(1.08); }
+
+
+
+
+.divider { width:60%; height:2px; background:#ffd3e8; margin:40px auto; border-radius:50px; }
+
+
+
+
+.garden { display:flex; justify-content:center; gap:35px; margin-top:30px; flex-wrap:wrap; }
+.flower { font-size:60px; cursor:pointer; transition:0.4s ease; animation:sway 3s ease-in-out infinite; }
+.flower:hover { transform:scale(1.25); }
+@keyframes sway { 0%{transform:rotate(0deg);}50%{transform:rotate(4deg);}100%{transform:rotate(0);} }
+
+
+
+
+.popup {
+display:none;
+background:white;
+padding:15px;
+border-radius:15px;
+margin-top:10px;
+box-shadow:0 4px 12px rgba(0,0,0,0.12);
+font-size:18px;
+animation:pop 0.4s ease;
+max-width:90%;
+margin-left:auto;
+margin-right:auto;
+}
+@keyframes pop { from{transform:scale(0.8);opacity:0;} to{transform:scale(1);opacity:1;} }
+
+
+
+
+.petals { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:1000; }
+.petal { position:absolute; color:#ffc0cb; font-size:24px; animation:fall linear infinite; }
+@keyframes fall { 0%{transform:translateY(-50px) rotate(0deg);}100%{transform:translateY(110vh) rotate(360deg);} }
+
+
+
+
+.fade-in { opacity:0; animation:fadeInText 2s forwards; }
+@keyframes fadeInText { from{opacity:0;} to{opacity:1;} }
+
+
+
+
+/* Hidden surprise: start hidden, reveal with a pop animation */
+#hiddenSurprise {
+display: none;
+margin-top:20px;
+text-align:center;
+position: relative;
+opacity: 0;
+transform: scale(0.96);
+}
+#hiddenSurprise iframe { width:100%; max-width:500px; height:280px; border-radius:12px; box-shadow:0 6px 15px rgba(0,0,0,0.2); }
+
+
+
+
+@keyframes hiddenPop {
+0% { opacity: 0; transform: scale(0.96); }
+60% { opacity: 1; transform: scale(1.04); }
+100% { opacity: 1; transform: scale(1); }
+}
+#hiddenSurprise.reveal {
+animation: hiddenPop 560ms cubic-bezier(.22,.9,.34,1) both;
+}
+/* Overlay that dims the background when the surprise appears */
+#surpriseOverlay {
+display: none;
+position: fixed;
+inset: 0;
+/* no dim: keep overlay invisible (still present in DOM for accessibility/structure) */
+background: transparent;
+/* explicitly remove any blur/filter so nothing dims */
+backdrop-filter: none;
+-webkit-backdrop-filter: none;
+/* allow clicks to pass through (overlay only structure, doesn't block iframe interactions) */
+pointer-events: none;
+opacity: 0;
+transition: opacity 260ms ease;
+z-index: 1500;
+}
+/* active state kept but keeps opacity at 0 so no dim appears */
+#surpriseOverlay.active { opacity: 0; display:block; }
+
+
+
+
+#hiddenSurprise { z-index: 1600; }
+
+
+
+
+/* Centered GIF on Page 1 */
+.center-gif { display:flex; justify-content:center; margin:22px 0; }
+.center-gif img {
+max-width:80%;
+height:auto;
+border-radius:12px;
+box-shadow:0 8px 20px rgba(0,0,0,0.12);
+opacity: 0;
+transform: scale(0.98);
+}
+
+
+
+
+/* GIF fade+scale on page show (no delay) */
+@keyframes gifFadeIn {
+0%   { opacity: 0; transform: scale(0.95); }
+60%  { opacity: 1; transform: scale(1.06); }
+100% { opacity: 1; transform: scale(1); }
+}
+.page.show .center-gif img {
+animation: gifFadeIn 480ms cubic-bezier(.2,.9,.25,1) 0ms both;
+}
+
+
+
+
+/* Close button for surprise dialog */
+.close-surprise {
+position: absolute;
+top: 10px;
+right: 12px;
+width:44px;
+height:44px;
+border-radius:50%;
+border: none;
+background: #fff;
+color: #ff6aa3;
+font-size:18px;
+cursor: pointer;
+box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+display: inline-flex;
+align-items: center;
+justify-content: center;
+z-index: 1700;
+}
+.close-surprise:focus { outline: 3px solid rgba(255,110,150,0.25); }
+
+
+
+
+.close-surprise .flower-emoji { font-size:20px; line-height:1; }
+.close-surprise .close-label {
+position: absolute;
+right: calc(100% + 10px);
+top: 50%;
+transform: translateY(-50%);
+background: #fff;
+color: #ff6aa3;
+padding:6px 10px;
+border-radius:10px;
+font-weight:600;
+box-shadow: 0 8px 22px rgba(0,0,0,0.12);
+border: 1px solid #ffd3e8;
+font-size:13px;
+white-space:nowrap;
+}
+
+
+
+
+/* Close button reveal animation */
+@keyframes closePop {
+0% { transform: scale(0.6); opacity: 0; }
+60% { transform: scale(1.12); opacity: 1; }
+100% { transform: scale(1); opacity: 1; }
+}
+
+
+
+
+/* Apply animation when the surprise reveals */
+#hiddenSurprise.reveal .close-surprise {
+animation: closePop 520ms cubic-bezier(.2,.9,.25,1) both;
+}
+
+
+
+
+/* Subtle hover/active feedback */
+.close-surprise:hover { transform: translateY(-2px) scale(1.06); }
+.close-surprise:active { transform: translateY(0) scale(0.98); }
+
+
+
+
+.confetti { position:absolute; width:8px; height:8px; border-radius:50%; opacity:0.9; animation:confettiFall linear infinite; }
+@keyframes confettiFall { 0% { transform: translateY(0) rotate(0deg); } 100% { transform: translateY(100vh) rotate(360deg); } }
+
+
+
+
+#introBanner {
+position:fixed;
+top:0; left:0;
+width:100%; height:100%;
+display:flex;
+align-items:center;
+justify-content:center;
+flex-direction:column;
+z-index:2000;
+background: linear-gradient(120deg, #ffeef5, #ffd9e8, #fff0f7);
+background-size: 600% 600%;
+animation:gradientBG 15s ease infinite;
+}
+#countdownOverlay {
+position: fixed; inset: 0; z-index: 4000;
+display:flex; align-items:center; justify-content:center;
+background:#000;
+color:#fff;
+opacity: 1;
+transition: opacity 520ms cubic-bezier(.2,.9,.25,1);
+}
+#countdownNumber {
+font-size:120px; font-weight:900; letter-spacing:6px;
+color:#fff; transform:scale(1); display:inline-block;
+will-change: transform, opacity;
+}
+
+
+
+
+@keyframes countPop {
+0% { transform: scale(0.86); opacity: 0; }
+40% { transform: scale(1.18); opacity: 1; }
+70% { transform: scale(0.96); opacity: 1; }
+100% { transform: scale(1); opacity: 1; }
+}
+.count-pop {
+animation: countPop 1600ms cubic-bezier(.2,.9,.25,1) both;
+}
+
+
+
+
+/* smoother intro banner reveal */
+#introBanner {
+opacity: 0;
+transform: translateY(-8px);
+transition: opacity 680ms cubic-bezier(.2,.9,.25,1), transform 680ms cubic-bezier(.2,.9,.25,1);
+will-change: opacity, transform;
+}
+#introBanner.visible { opacity: 1; transform: translateY(0); }
+#introBanner h1 {
+font-family: 'Pacifico', cursive;
+font-size:60px;
+color:#ff6aa3;
+text-align:center;
+text-shadow: 0 0 30px rgba(255, 182, 193, 0.9);
+transform: translateY(-20px) scale(0.9);
+animation:bannerFloat 3s ease-in-out infinite alternate;
+}
+@keyframes gradientBG { 0%{background-position:0% 50%;}50%{background-position:100% 50%;}100%{background-position:0% 50%;} }
+@keyframes bannerFloat { 0%{transform: translateY(-20px) scale(0.9);}100%{transform: translateY(0px) scale(1);} }
+
+
+
+
+@keyframes letterScale { 0% { transform: scale(0.95); opacity:0; } 100% { transform: scale(1); opacity:1; } }
+
+
+
+
+.heart { position:absolute; font-size:20px; color:#ff6aa3; opacity:0.8; animation:heartRise linear infinite; pointer-events:none; }
+@keyframes heartRise { 0% { transform: translateY(100vh) scale(0.5); opacity:0; } 10% { opacity:1; } 100% { transform: translateY(-10vh) scale(1); opacity:0; } }
+
+
+
+
+/* Folder reveal on Page 3 - polished */
+/* Folder container centered within Page 3 */
+#folderContainer { position: absolute; inset: 0; display:flex; align-items:center; justify-content:center; pointer-events:auto; z-index: 1800; }
+/* allow fading/hiding the whole container (button + controls) */
+#folderContainer { transition: opacity 260ms ease; }
+#folderContainer.hiding { opacity: 0; pointer-events: none; }
+/* Cute folder button */
+.folder-btn {
+display:inline-flex; flex-direction:column; align-items:center; gap:10px;
+background: linear-gradient(180deg,#ffeef8,#ffd6ea);
+border-radius:20px; padding:26px 30px; border:2px solid #ffb6d9;
+box-shadow:0 26px 56px rgba(255,140,190,0.18);
+cursor:pointer; font-size:22px; color:#d81f76;
+transition: transform 360ms cubic-bezier(.2,.9,.25,1), box-shadow 360ms, opacity 420ms;
+min-width:260px;
+}
+.folder-btn:hover { transform: translateY(-10px) scale(1.05); box-shadow:0 34px 80px rgba(255,110,170,0.2); }
+.folder-emoji { font-size:78px; line-height:1; transform-origin:center; transition: transform 360ms; display:block; }
+.folder-sign { background:#ff4f8f; color:white; padding:10px 16px; border-radius:999px; font-weight:900; box-shadow:0 12px 32px rgba(0,0,0,0.12); font-size:18px; }
+.folder-btn:focus { outline: 4px solid rgba(255,110,150,0.18); transform:translateY(-10px) scale(1.04); }
+.folder-btn.folded { transform: translateY(-26px) scale(0.9) rotate(-6deg); opacity:0; pointer-events:none; transition: transform 420ms cubic-bezier(.2,.9,.25,1), opacity 420ms; }
+@keyframes folderPulse { 0%{ transform: scale(1); } 50%{ transform: scale(1.03);} 100%{transform:scale(1);} }
+.folder-btn.idle { animation: folderPulse 3.5s ease-in-out infinite; }
+
+
+
+
+/* decorative flap on the folder */
+.folder-btn::before {
+content: '';
+position: absolute; top: calc(50% - 64px); left: 50%; transform: translateX(-50%);
+width: 140px; height: 40px; background: linear-gradient(180deg,#ffd9e8,#fff2f7);
+border-radius:10px 10px 6px 6px; box-shadow: 0 8px 18px rgba(255,150,190,0.12);
+z-index: -1; pointer-events: none;
+}
+
+
+
+
+/* flap animation: rotate the SVG flap when the folder is opening */
+.folder-emoji { transform-origin: center; }
+.folder-emoji .folder-flap { transform-box: fill-box; transform-origin: 50% 10%; transition: transform var(--flap-duration, 420ms) cubic-bezier(.2,.9,.25,1); }
+.folder-btn.open .folder-emoji .folder-flap { transform: rotateX(-45deg) translateY(-2px); }
+
+
+
+
+/* Ensure inline SVG scales nicely inside folder button */
+.folder-emoji { width:78px; height:78px; display:block; }
+.folder-emoji path { vector-effect: non-scaling-stroke; }
+
+
+
+
+
+
+
+
+/* Hidden long text initially, smoother reveal */
+#longText { display:none; opacity:0; transform: translateY(8px) scale(0.98); transition: transform 520ms cubic-bezier(.16,.84,.22,1), opacity 520ms; position: relative; }
+/* Translate button in the corner of the long text */
+.translate-btn {
+position: absolute;
+bottom: 12px;
+right: 12px;
+z-index: 1200;
+background: rgba(255,255,255,0.95);
+border: 1px solid #ffd3e8;
+color: #ff4f8f;
+padding: 8px 12px;
+border-radius: 12px;
+cursor: pointer;
+font-weight:700;
+box-shadow: 0 8px 22px rgba(0,0,0,0.08);
+transform: translateY(14px) scale(0.98);
+opacity: 0;
+transition: transform 360ms cubic-bezier(.2,.9,.25,1), opacity 360ms ease, background 260ms;
+}
+.translate-btn:focus { outline: 3px solid rgba(255,110,150,0.18); }
+.translate-btn.active { background: #ff6aa3; color: white; }
+.translate-btn.show { transform: translateY(0) scale(1); opacity: 1; }
+.showParagraphs { display:block; opacity:1; transform: translateY(0) scale(1); }
+@keyframes textPop { 0% { opacity:0; transform: translateY(10px) scale(0.96); } 60% { opacity:1; transform: translateY(-6px) scale(1.04); } 100% { opacity:1; transform: translateY(0) scale(1); } }
+
+
+
+
+/* Final heart expand + message */
+.final-heart {
+display:block;
+margin:22px auto 12px auto;
+font-size:36px;
+cursor:pointer;
+width:56px;
+height:56px;
+line-height:56px;
+text-align:center;
+border-radius:999px;
+transition: transform 260ms cubic-bezier(.2,.9,.25,1), box-shadow 260ms;
+box-shadow: 0 10px 30px rgba(255,110,170,0.14);
+background: transparent;
+}
+.final-heart:active { transform: scale(0.9); }
+
+
+
+
+.heart-overlay {
+position:fixed;
+left:0; top:0;
+width:100vw; height:100vh;
+background: radial-gradient(circle at 30% 20%, #ff9ecb 0%, #ff6aa3 40%, #ff4f8f 100%);
+border-radius:50%;
+z-index: 3000;
+transform: scale(0);
+transition: transform 640ms cubic-bezier(.22,.9,.34,1), border-radius 480ms ease;
+pointer-events:auto;
+}
+.heart-overlay.revealed { transform: scale(1); border-radius:0; }
+
+
+
+
+.love-text {
+position: fixed;
+left: 50%; top: 50%;
+transform: translate(-50%, -50%) scale(0.8);
+color: white;
+font-size: 48px;
+letter-spacing: 6px;
+font-weight: 900;
+text-align: center;
+z-index: 3100;
+opacity: 0;
+transition: transform 420ms cubic-bezier(.2,.9,.25,1), opacity 420ms;
+text-shadow: 0 8px 30px rgba(255,150,190,0.35);
+}
+.love-text.pop { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+
+
+
+
+/* small corner note shown after the big heart */
+.see-you-note {
+position: fixed;
+right: 18px;
+bottom: 18px;
+z-index: 3205;
+font-size: 13px;
+color: rgba(255,255,255,0.98);
+font-weight:700;
+letter-spacing: 0.6px;
+background: transparent;
+text-shadow: 0 6px 18px rgba(255,120,160,0.24);
+opacity: 0;
+transform: translateY(6px);
+transition: opacity 360ms ease, transform 360ms ease;
+pointer-events: none;
+}
+.see-you-note.show { opacity: 1; transform: translateY(0); }
+
+
+
+
+
+
+
+
+
+
+
+
+</style>
+</head>
+<body>
+
+
+
+
+<div id="introBanner">
+<h1>1️⃣ Month Together! 🌹</h1>
+<div class="petals"></div>
+</div>
+
+
+
+
+<div id="countdownOverlay">
+<div id="countdownNumber">3</div>
+</div>
+
+
+
+
+<div class="petals"></div>
+
+
+
+
+<!-- PAGE 1 -->
+<div id="page1" class="page" style="text-align:center;">
+<h1>Hey Baby! 🌹</h1>
+<p>I made you a little sum (I really hope you like it)</p>
+<div class="center-gif">
+  <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExbnB4MnN2djgyZnFyNWpldHhzbTcxdTJmczRnY2l3Z2hmeDVyb2wzbyZlcD12MV9naWZzX3NlYXJjaCZjdD1n/12vXrAZhMazV7y/giphy.gif" alt="cat kissing the screen" />
+</div>
+<button id="startBtn">Open your surprise!</button>
+</div>
+
+
+
+
+<!-- PAGE 2 -->
+<div id="page2" class="page" style="text-align:center;">
+<h1>Happy 1st Month, My Love 💗</h1>
+<p>Even from far away, I still feel your love close to me</p>
+<div class="divider"></div>
+<h2>🌸 Tap a flower to see what I love about you! 🌸</h2>
+<div class="garden">
+  <div class="flower" data-index="0">🌸</div>
+  <div class="flower" data-index="1">🌷</div>
+  <div class="flower" data-index="2">🌺</div>
+  <div class="flower" data-index="3">💐</div>
+  <div class="flower" data-index="4">🌻</div>
+</div>
+<div id="popups">
+  <p class="popup">Your smile that always brings me happiness.</p>
+  <p class="popup">Your voice that makes me feel calm and loved.</p>
+  <p class="popup">Your kindness that touches my heart every day.</p>
+  <p class="popup">Your eyes that I get lost in and never want to leave.</p>
+  <p class="popup">You being just existing in this world.</p>
+</div>
+<div class="divider"></div>
+<button id="finalBtn">Your Final Surprise →</button>
+
+
+
+
+<div id="hiddenSurprise">
+  <button class="close-surprise" aria-label="Close surprise"><span class="flower-emoji">🌸</span><span class="close-label">Close</span></button>
+  <iframe src="https://www.youtube.com/embed/dTB_Epdmmds?rel=0" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+  <p>A song that always reminds me of you.</p>
+  <p>🎵 Dream Girl by Crisaunt 🎵</p>
+  <p>If the video doesn’t load, <a href="https://youtu.be/dTB_Epdmmds?si=AaOP9dykH4Sn1sLL" target="_blank" style="color:#ff6aa3;">click here to watch</a>.</p>
+</div>
+</div>
+
+
+
+
+<!-- PAGE 3 -->
+<div id="page3" class="page" style="text-align:center; position:relative; overflow:hidden; background: linear-gradient(to bottom, #ffeef5, #ffd9e8); min-height:100vh;">
+<h1 style="text-shadow:0 0 20px #ffb6c1;">💖 Surpise For my beautiful wife 💖</h1>
+<p style="text-shadow:0 0 15px #ffb6c1;">I made this just to make you smile today.</p>
+<div class="divider"></div>
+
+
+
+
+<div id="folderContainer">
+  <button id="folderBtn" class="folder-btn" aria-controls="longText" aria-expanded="false" title="Reveal the message">
+    <!-- inline SVG folder icon -->
+    <svg class="folder-emoji" viewBox="0 0 24 24" aria-hidden="true" focusable="false" width="78" height="78" role="img">
+      <defs>
+        <linearGradient id="g1" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%" stop-color="#fff0f6" />
+          <stop offset="100%" stop-color="#ffd6ea" />
+        </linearGradient>
+      </defs>
+      <!-- flap (will rotate open) -->
+      <rect class="folder-flap" x="3.5" y="2" width="17" height="6" rx="1.8" fill="#ffe6f1" stroke="#ffb5d0" stroke-width="0.6" />
+      <path d="M3 7c0-1.1.9-2 2-2h4l2 2h8c1.1 0 2 .9 2 2v10c0 1.1-.9 2-2 2H5c-1.1 0-2-.9-2-2V7z" fill="url(#g1)" stroke="#ffb5d0" stroke-width="0.8" />
+      <path d="M3 9h18" stroke="#ffb6d9" stroke-width="0.8" opacity="0.25" />
+    </svg>
+    <span class="folder-sign">Click me</span>
+  </button>
+ </div>
+
+
+
+
+<div id="longText" class="fade-in" tabindex="-1" aria-hidden="true" style="font-size:18px; line-height:1.8; margin:0 auto; max-width:700px; text-align:left; text-shadow:0 0 8px rgba(255,182,193,0.7);">
+  <button id="translateBtn" class="translate-btn" aria-pressed="false" title="Translate / ترجم">ع</button>
+  <p>Hey baby! I just want to say <strong>HAPPY FIRST MONTH!</strong></p>
+  <p>It’s only been a month, but for some reason I feel like we’ve known each other for much much much longer.</p>
+  <p>These past month that we’ve been together have been filled with a kind of happiness and feelings I didn’t realize I was missing.</p>
+  <p>You have made me feel feelings that I have never felt and thought that I would never feel before.</p>
+  <p>Every moment we have been in no matter whether it's small or big has felt natural, and real.</p>
+  <p>You have something that just always makes my day no matter what.</p>
+  <p>Even when I’m tired, stressed out, or exhausted, just hearing your voice or reading your messages always makes everything better.</p>
+  <p>You have brought this comfort and warmth into my life that I didn’t expect at all, but I truly appreciate it.</p>
+  <p>I also want to say <strong>I love you</strong>. I love everything about you. I love the way you laugh, the way you look at me even if it’s on the phone.</p>
+  <p>It makes me genuinely seen as a person and not just someone who you call because you're bored.</p>
+  <p>I love listening to you talk. Your voice has this softness in it that just always captivates my attention and always just makes me feel something I can’t explain.</p>
+  <p>I love the way that you make me feel safe, accepted, and appreciated. You make me feel whole as a person and make me understand what it is to be truly loved by someone who has genuine feelings for you.</p>
+  <p>Thank you for everything that you do. Thank you for the time that you always give me no matter whether you’re busy or not.</p>
+  <p>Thank you for the small and big efforts that you have shown and gave me. The things you think go unnoticed, never go unnoticed. I pay attention to everything and you know that.</p>
+  <p>Thank you for your patience. Like actually thank you for that.</p>
+  <p>I know I can be a person that’s not easy to love and understand. But no matter what you have always been here and never left me for it.</p>
+  <p>I know and I understand that I overthink a lot, I get jealous really fast, I care too much about everything, and I'm selfish about you. But no matter what you stayed and still continued to love me.</p>
+  <p>Thank you for your trust. I know it’s hard to trust someone else after what has happened to you in the past, but you trusted me and I promise you that I will never put that to waste.</p>
+  <p>Thank you for always making me feel appreciated and I just want you to know that I appreciate you as much.</p>
+  <p>Don’t ever forget the things I've told you and the things I will tell you in the future.</p>
+  <p>Once again, thank you so much for everything. I don’t know if you know this, but you make everything fun.</p>
+  <p>No matter how big or small it is like talking, playing games, and even doing nothing.</p>
+  <p>Being with you made me realise that feeling love and being happy doesn’t have to be complicated. I just needed to be with the right person.</p>
+  <p>I love you and you mean so much to me more than you realize.</p>
+  <p>This past month has shown me not just how beautiful you are as a person, but how lucky I am to have someone like you by my side.</p>
+  <p>You’ve added life back into my dying life, comfort, and excitement that you always give me.</p>
+  <p>I am very very grateful to God for bringing you to my life when I needed you the most.</p>
+  <p>This is only the first month, but it’s the beginning of something I never thought I would have.</p>
+  <p>I can’t wait to keep growing with you, get to know you more, make more memories, and build a very strong bond that no one can break.</p>
+  <p>Thank you for being you, and thank you for being with me :) Once again, I love you from the bottom of my heart.</p>
+</div>
+
+
+
+
+<div class="divider"></div>
+<p style="font-size:18px; margin-top:30px; text-shadow:0 0 10px rgba(255,182,193,0.8);">🌹 Always yours 🌹</p>
+
+
+
+
+<div class="petals"></div>
+<div id="heartsContainer"></div>
+<div id="confettiContainer"></div>
+</div>
+
+
+
+
+<script>
+// Intro banner with countdown overlay
+const introBanner = document.getElementById("introBanner");
+const countdownOverlay = document.getElementById('countdownOverlay');
+const countdownNumber = document.getElementById('countdownNumber');
+
+
+
+
+async function runIntroCountdown(){
+// smoother 3 -> 2 -> 1 using CSS keyframe pop animation
+let n = 3;
+for (; n > 0; n--) {
+  countdownNumber.textContent = String(n);
+  // restart CSS animation
+  countdownNumber.classList.remove('count-pop');
+  // force reflow
+  void countdownNumber.offsetWidth;
+  countdownNumber.classList.add('count-pop');
+  await new Promise(r=>setTimeout(r, 1600));
+}
+
+
+
+
+// fade overlay out smoothly
+countdownOverlay.style.opacity = '0';
+setTimeout(()=>{ countdownOverlay.style.display = 'none'; }, 520);
+
+
+
+
+// reveal intro banner smoothly using class-based reveal
+introBanner.style.display = 'flex';
+requestAnimationFrame(()=> introBanner.classList.add('visible'));
+
+
+
+
+// leave banner visible briefly then hide and go to page1
+const BANNER_VISIBLE_MS = 3000;
+setTimeout(()=>{
+  introBanner.classList.remove('visible');
+  setTimeout(()=>{
+    introBanner.style.display = 'none';
+    transitionBetween(null, page1);
+  }, 820);
+}, BANNER_VISIBLE_MS);
+}
+
+
+
+
+runIntroCountdown();
+
+
+
+
+// Petals
+const petalsContainers = document.querySelectorAll(".petals");
+function createPetal(){
+petalsContainers.forEach(container=>{
+  const petal = document.createElement("div");
+  petal.className="petal";
+  petal.style.left = Math.random()*100 + "vw";
+  petal.style.fontSize = (20 + Math.random()*20) + "px";
+  petal.style.animationDuration = (3 + Math.random()*3) + "s";
+  petal.textContent = "🌸";
+  container.appendChild(petal);
+  setTimeout(()=>petal.remove(),7000);
+});
+}
+setInterval(createPetal,300);
+
+
+
+
+// Page navigation
+const page1 = document.getElementById("page1");
+const page2 = document.getElementById("page2");
+const page3 = document.getElementById("page3");
+const startBtn = document.getElementById("startBtn");
+const finalBtn = document.getElementById("finalBtn");
+
+
+
+
+// Accessibility / focus management for the surprise dialog
+let lastActiveElement = null;
+let surpriseKeyHandler = null;
+
+
+
+
+// Smooth page transitions helper
+function transitionBetween(fromEl, toEl) {
+const TRANS_MS = 700; // must match CSS transition duration
+return new Promise((resolve) => {
+  function startShow() {
+    if (!toEl) return resolve();
+    toEl.style.display = 'block';
+    // trigger a frame so the transition can occur
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      toEl.classList.add('show');
+      const onShow = (e) => {
+        if (e.propertyName === 'opacity') {
+          toEl.removeEventListener('transitionend', onShow);
+          resolve();
+        }
+      };
+      toEl.addEventListener('transitionend', onShow);
+      // fallback
+      setTimeout(() => { toEl.removeEventListener('transitionend', onShow); resolve(); }, TRANS_MS + 100);
+    }));
+  }
+
+
+
+
+  if (fromEl) {
+    const onHide = (e) => {
+      if (e.propertyName === 'opacity') {
+        fromEl.style.display = 'none';
+        fromEl.removeEventListener('transitionend', onHide);
+        startShow();
+      }
+    };
+    fromEl.addEventListener('transitionend', onHide);
+    // start hide
+    fromEl.classList.remove('show');
+    // fallback in case transitionend doesn't fire
+    setTimeout(() => {
+      if (fromEl.style.display !== 'none') {
+        fromEl.style.display = 'none';
+        fromEl.removeEventListener('transitionend', onHide);
+        startShow();
+      }
+    }, TRANS_MS + 100);
+  } else {
+    startShow();
+  }
+});
+}
+
+
+
+
+startBtn.addEventListener('click', ()=>{ transitionBetween(page1, page2); });
+finalBtn.addEventListener('click', ()=>{ transitionBetween(page2, page3); });
+
+
+
+
+// Flower popups + hidden surprise
+let flowersClicked = [];
+const flowers = document.querySelectorAll(".flower");
+flowers.forEach(flower=>{
+flower.addEventListener("click",()=>{
+  const idx = flower.getAttribute("data-index");
+  document.querySelectorAll(".popup").forEach((p,i)=>p.style.display=(i==idx)?"block":"none");
+  if(!flowersClicked.includes(idx)) flowersClicked.push(idx);
+  if(flowersClicked.length===5) showSurprise();
+});
+});
+function showSurprise(){
+const hs = document.getElementById("hiddenSurprise");
+if (hs.classList.contains('reveal')) return; // already revealed
+// store last focused element for restoration
+lastActiveElement = document.activeElement;
+hs.style.display = 'block';
+// accessibility: mark as dialog
+hs.setAttribute('role', 'dialog');
+hs.setAttribute('aria-modal', 'true');
+// allow layout, then add reveal animation
+// ensure overlay exists
+let overlay = document.getElementById('surpriseOverlay');
+if (!overlay) {
+  overlay = document.createElement('div');
+  overlay.id = 'surpriseOverlay';
+  document.body.appendChild(overlay);
+}
+overlay.style.display = 'block';
+// attach Esc key handler to allow keyboard dismissal
+surpriseKeyHandler = (e) => { if (e.key === 'Escape') hideSurprise(); };
+document.addEventListener('keydown', surpriseKeyHandler);
+
+
+
+
+// ensure close button will call hideSurprise
+const closeBtn = hs.querySelector('.close-surprise');
+if (closeBtn && !closeBtn.dataset.listener) {
+  closeBtn.addEventListener('click', hideSurprise);
+  closeBtn.dataset.listener = 'true';
+}
+
+
+
+
+// trigger active state and reveal animation on the next frames
+requestAnimationFrame(()=> requestAnimationFrame(()=> {
+  overlay.classList.add('active');
+  hs.classList.add('reveal');
+  // focus the close button shortly after reveal starts
+  setTimeout(()=>{ if (closeBtn && typeof closeBtn.focus === 'function') closeBtn.focus(); }, 180);
+}));
+for(let i=0;i<60;i++){
+  const c = document.createElement("div");
+  c.className="confetti";
+  c.style.left = Math.random()*100 + "vw";
+  c.style.background = `hsl(${Math.random()*360}, 70%, 80%)`;
+  c.style.animationDuration = (3 + Math.random()*2) + "s";
+  hs.appendChild(c);
+  setTimeout(()=>c.remove(),4000);
+}
+}
+
+
+
+
+function hideSurprise(){
+const hs = document.getElementById('hiddenSurprise');
+const overlay = document.getElementById('surpriseOverlay');
+if (!hs || !hs.classList.contains('reveal')) return;
+// remove reveal and active classes to play reverse transitions
+hs.classList.remove('reveal');
+if (overlay) overlay.classList.remove('active');
+
+
+
+
+// remove key handler and restore focus
+if (surpriseKeyHandler) { document.removeEventListener('keydown', surpriseKeyHandler); surpriseKeyHandler = null; }
+if (lastActiveElement && typeof lastActiveElement.focus === 'function') {
+  try { lastActiveElement.focus(); } catch(e){}
+}
+lastActiveElement = null;
+
+
+
+
+// remove accessibility attributes
+hs.removeAttribute('role');
+hs.removeAttribute('aria-modal');
+
+
+
+
+// wait for animations to finish then hide elements
+const WAIT_MS = 560 + 100;
+setTimeout(()=>{
+  if (hs) { hs.style.display = 'none'; }
+  if (overlay) { overlay.style.display = 'none'; }
+}, WAIT_MS);
+}
+
+
+
+
+// Final page animations
+const heartsContainer = document.getElementById("heartsContainer");
+function createHeart() {
+const heart = document.createElement("div");
+heart.className = "heart";
+heart.style.left = Math.random()*100 + "vw";
+heart.style.fontSize = (15 + Math.random()*15) + "px";
+heart.style.animationDuration = (6 + Math.random()*4) + "s";
+heartsContainer.appendChild(heart);
+setTimeout(()=>heart.remove(),10000);
+}
+setInterval(createHeart,400);
+
+
+
+
+const confettiContainer = document.getElementById("confettiContainer");
+function createConfetti(){
+const c = document.createElement("div");
+c.className="confetti";
+c.style.left = Math.random()*100 + "vw";
+c.style.background = `hsl(${Math.random()*360}, 70%, 80%)`;
+c.style.width = (5+Math.random()*5) + "px";
+c.style.height = c.style.width;
+c.style.animationDuration = (4 + Math.random()*3) + "s";
+confettiContainer.appendChild(c);
+setTimeout(()=>c.remove(),7000);
+}
+setInterval(createConfetti,200);
+
+
+
+
+const page3Petals = document.querySelector("#page3 .petals");
+function createPage3Petal(){
+const petal = document.createElement("div");
+petal.className="petal";
+petal.style.left = Math.random()*100 + "vw";
+petal.style.fontSize = (25 + Math.random()*20) + "px";
+petal.style.animationDuration = (4 + Math.random()*3) + "s";
+page3Petals.appendChild(petal);
+setTimeout(()=>petal.remove(),7000);
+}
+setInterval(createPage3Petal,300);
+// Folder reveal logic for Page 3 — robust: removes container from DOM after reveal and restores it on return
+(function(){
+let folderContainerHTML = null;
+
+
+
+
+function createFragmentFromHTML(html){
+  const template = document.createElement('template');
+  template.innerHTML = html.trim();
+  return template.content;
+}
+
+
+
+
+function setupFolderBehavior(){
+  const folderBtn = document.getElementById('folderBtn');
+  const folderContainerEl = document.getElementById('folderContainer');
+  const longText = document.getElementById('longText');
+  if (!folderContainerEl || !folderBtn || !longText) return;
+
+
+
+
+  // store original HTML so we can recreate the container later if removed
+  if (!folderContainerHTML) folderContainerHTML = folderContainerEl.outerHTML;
+
+
+
+
+  // Start hidden and make folder gently pulse
+  longText.style.display = 'none';
+  folderBtn.classList.add('idle');
+
+
+
+
+  // Prepare paragraphs: store English/Arabic variants and clear text for typing
+  const paragraphs = Array.from(longText.querySelectorAll('p'));
+  // Arabic translations (one-to-one with the paragraphs above)
+  const arabicTranslations = [
+    'حبيبتي! أريد فقط أن أقول سعيد بالشهر الأول!',
+    'لم يمضِ سوى شهر، لكن لسبب ما أشعر أننا نعرف بعضنا منذ زمن طويل جدًا.',
+    'الأشهر الماضية التي قضيناها معًا كانت مليئة بسعادة ومشاعر لم أدرك أنني أفتقدها.',
+    'لقد جعلتيني أشعر بمشاعر لم أشعر بها من قبل وظننت أنني لن أشعر بها أبدًا.',
+    'كل لحظة قضيناها سواء كانت صغيرة أو كبيرة كانت طبيعية وحقيقية.',
+    'لديك شيء يجعل يومي دائمًا أفضل مهما حدث.',
+    'حتى عندما أكون متعبة أو مضغوطة، يكفي سماع صوتك أو قراءة رسائلك لتحسن كل شيء.',
+    'لقد جلبتِ لي هذا الدفء والراحة في حياتي لم أتوقعه، وأنا أقدّره حقًا.',
+    'أريد أيضًا أن أقول احبك. احب كل شيء فيك. احب ضحكتك، وطريقتك في النظر إلي حتى لو كان عبر الهاتف.',
+    'تجعلينني أشعر أنني مرئية كشخص، ولست مجرد شخص تتصلين به لأنك تشعرين بالملل.',
+    'أحب الاستماع إليك تتكلمين؛ صوتك به رقة تجذب انتباهي وتثير فيّ مشاعر لا أستطيع وصفها.',
+    'أحب كيف تجعلينني أشعر بالأمان والقبول والتقدير. تجعلينني أشعر بالكمال وتفهمينني معنى أن يحبك شخص بصدق.',
+    'شكرًا على كل ما تفعلينه. شكرًا على وقتك مهما كنتِ مشغولة أم لا.',
+    'شكرًا على كل الجهود الصغيرة والكبيرة التي بذلتِها وقمتِ بها من أجلي. الأشياء التي تعتقدين أنها غير ملحوظة، أنا ألاحظها.',
+    'شكرًا لصبرك. حقًا شكراً لكِ على ذلك.',
+    'أعلم أنني قد أكون شخصًا ليس من السهل حبه أو فهمه، لكنكِ كنتِ دائمًا هنا ولم تتركي.',
+    'أعلم وأفهم أنني أفكّر كثيرًا، أغار بسرعة، أمانع في بعض الأمور، وأنني أناني تجاهك أحيانًا. لكن على الرغم من ذلك بقيتِ وواصلتِ حبك لي.',
+    'شكرًا على ثقتك. أعلم أنه من الصعب الوثوق بعد ما مررتِ به في الماضي، لكنكِ وثقتِ بي وأعدكِ ألا أضيع هذه الثقة.',
+    'شكرًا لأنك دائمًا تجعلينني أشعر بالتقدير، وأريدك أن تعلمي أنني أقدّركِ بنفس القدر.',
+    'لا تنسي الأشياء التي قلتها لكِ وسأقولها لكِ في المستقبل.',
+    'مرة أخرى، شكرًا جزيلًا على كل شيء. لا أعرف إن كنتِ تعلمين، لكنكِ تجعلين كل شيء ممتعًا.',
+    'سواء كان الأمر كبيرًا أم صغيرًا مثل الحديث، اللعب، وحتى عدم فعل شيء، كل شيء ممتع معكِ.',
+    'وجودي معك علمني أن الحب والسعادة لا يجب أن يكونا معقدين. احتجت فقط إلى الشخص المناسب.',
+    'أحبك وأنتِ تعنين لي أكثر مما تدركين.',
+    'هذا الشهر الماضي بيّن لي ليس فقط كم أنتِ جميلة كشخص، بل كم أنا محظوظ لوجودك بجانبي.',
+    'أعدتِ الحياة إلى حياتي الباهتة، وجلبتِ الراحة والإثارة التي تمنحينني إياها دائمًا.',
+    'أنا ممتن جدًا جدًا لله لأنه أحضركِ إلى حياتي عندما كنت أحتاجك بشدة.',
+    'هذا فقط الشهر الأول، لكنه بداية شيء لم أتوقع أن أمتلكه.',
+    'لا أستطيع الانتظار للاستمرار في النمو معكِ، للتعرف عليكِ أكثر، لصنع المزيد من الذكريات، وبناء رابطة قوية لا تنكسر.',
+    'شكرًا لكونكِ أنتِ، وشكرًا لكونكِ معي :) مرة أخرى، أحبك من أعماق قلبي.'
+  ];
+
+
+
+
+  // store english/ar variants and clear DOM text for typing
+  paragraphs.forEach((p, i) => {
+    // preserve original HTML for English so we can keep formatting
+    if (!p.dataset.enHtml) p.dataset.enHtml = p.innerHTML.trim();
+    if (!p.dataset.en) p.dataset.en = p.innerText.trim();
+    if (!p.dataset.ar) p.dataset.ar = arabicTranslations[i] || p.dataset.en;
+    // prefer HTML version for typing when available
+    p.dataset.fullHtml = p.dataset.enHtml;
+    p.dataset.full = p.dataset.en;
+    p.textContent = '';
+  });
+
+
+
+
+  // Translation/typing state
+  const translateBtn = longText.querySelector('#translateBtn');
+  let currentLang = 'en';
+  let isTyping = false;
+  let pendingRetype = null;
+
+
+
+
+  function setTranslateButtonState(){
+    if (!translateBtn) return;
+    translateBtn.setAttribute('aria-pressed', currentLang === 'ar' ? 'true' : 'false');
+    translateBtn.classList.toggle('active', currentLang === 'ar');
+    // button label shows current language
+    translateBtn.textContent = currentLang === 'ar' ? 'AR' : 'EN';
+    // show the control once longText is present
+    translateBtn.classList.add('show');
+  }
+
+
+
+
+  // retype paragraphs in chosen language
+  async function retypeParagraphs(lang){
+    if (!paragraphs.length) return;
+    isTyping = true;
+    paragraphs.forEach(p => p.textContent = '');
+    await new Promise(r=>setTimeout(r,60));
+    for (let i=0;i<paragraphs.length;i++){
+      const p = paragraphs[i];
+      const text = (lang === 'ar' ? p.dataset.ar : p.dataset.en) || p.dataset.en || '';
+      p.dataset.full = text;
+      await typeTextInto(p, text, Math.max(4, Math.floor(60/text.length)));
+      await wait(140);
+    }
+    isTyping = false;
+    if (pendingRetype && pendingRetype !== currentLang) {
+      const next = pendingRetype; pendingRetype = null; currentLang = next; setTranslateButtonState();
+      await retypeParagraphs(currentLang);
+    }
+  }
+
+
+
+
+  // wire the translate button: toggle language and (re)type when visible
+  if (translateBtn) {
+    // single click -> instant swap with fade; Shift+click -> retype animation
+    translateBtn.addEventListener('click', (evt)=>{
+      const desired = (currentLang === 'en') ? 'ar' : 'en';
+      // If Shift is held, perform the retype behavior (keeps typing animation)
+      if (evt && evt.shiftKey) {
+        if (isTyping) { pendingRetype = desired; translateBtn.classList.toggle('active', desired === 'ar'); translateBtn.setAttribute('aria-pressed', desired === 'ar'); return; }
+        currentLang = desired; setTranslateButtonState();
+        if (longText.classList.contains('showParagraphs')) {
+          retypeParagraphs(currentLang);
+        } else {
+          paragraphs.forEach(p => p.dataset.full = (currentLang === 'ar' ? p.dataset.ar : p.dataset.en));
+        }
+        return;
+      }
+
+
+
+
+      // Instant swap path (no retype): if not revealed yet, just change dataset.full
+      if (!longText.classList.contains('showParagraphs')) {
+        currentLang = desired; setTranslateButtonState();
+        paragraphs.forEach(p => p.dataset.full = (currentLang === 'ar' ? p.dataset.ar : p.dataset.en));
+        return;
+      }
+
+
+
+
+      // If revealed: do a quick fade, swap content, then fade back
+      try { longText.style.transition = 'opacity 180ms ease'; longText.style.opacity = '0.24'; } catch(e){}
+      setTimeout(()=>{
+        paragraphs.forEach(p => {
+          if (desired === 'en') {
+            if (p.dataset.enHtml) p.innerHTML = p.dataset.enHtml; else p.textContent = p.dataset.en || '';
+            p.dataset.full = p.dataset.en || '';
+          } else {
+            // Arabic text (plain text)
+            p.textContent = p.dataset.ar || p.dataset.en || '';
+            p.dataset.full = p.dataset.ar || p.dataset.en || '';
+          }
+        });
+        currentLang = desired; setTranslateButtonState();
+        try { longText.style.opacity = '1'; } catch(e){}
+      }, 200);
+    });
+    setTranslateButtonState();
+  }
+
+
+
+
+  // Typewriter helper
+  function wait(ms){ return new Promise(res=>setTimeout(res, ms)); }
+  async function typeTextInto(el, text, charDelay=12){
+    el.textContent = '';
+    for (let i = 0; i < text.length; i++){
+      el.textContent += text[i];
+      await wait(charDelay);
+    }
+  }
+
+
+
+
+  // Type HTML while preserving tags (types only text nodes, preserves structure)
+  async function typeHTMLInto(el, html, charDelay=12){
+    el.innerHTML = '';
+    const template = document.createElement('template');
+    template.innerHTML = html;
+
+
+
+
+    async function walk(node, parent){
+      if (node.nodeType === Node.TEXT_NODE) {
+        const text = node.textContent || '';
+        if (!text) return;
+        const textNode = document.createTextNode('');
+        parent.appendChild(textNode);
+        for (let i=0;i<text.length;i++){
+          textNode.textContent += text[i];
+          await wait(charDelay);
+        }
+        return;
+      }
+      if (node.nodeType === Node.ELEMENT_NODE) {
+        const copy = document.createElement(node.tagName);
+        // copy attributes conservatively
+        for (let j=0;j<node.attributes.length;j++){
+          const at = node.attributes[j];
+          copy.setAttribute(at.name, at.value);
+        }
+        parent.appendChild(copy);
+        for (let k=0;k<node.childNodes.length;k++){
+          await walk(node.childNodes[k], copy);
+        }
+      }
+    }
+
+
+
+
+    const children = Array.from(template.content.childNodes);
+    for (let c=0;c<children.length;c++){
+      await walk(children[c], el);
+    }
+  }
+
+
+
+
+  async function retypeParagraphs(lang){
+    isTyping = true;
+    for (let i = 0; i < seq.length; i++){
+    // fade the block slightly to make the language change feel animated
+    try { longText.style.transition = 'opacity 220ms ease'; longText.style.opacity = '0.28'; } catch(e){}
+    paragraphs.forEach(p => p.textContent = '');
+    await new Promise(r=>setTimeout(r,240));
+    for (let i=0;i<paragraphs.length;i++){
+      const p = paragraphs[i];
+      // prefer HTML typing for English when available
+      if (lang === 'en' && p.dataset.enHtml) {
+        await typeHTMLInto(p, p.dataset.enHtml, Math.max(4, Math.floor(60/(p.dataset.en.length||20))));
+      } else {
+        const text = (lang === 'ar' ? p.dataset.ar : p.dataset.en) || p.dataset.en || '';
+        p.dataset.full = text;
+        await typeTextInto(p, text, Math.max(4, Math.floor(60/(text.length||20))));
+      }
+      await wait(140);
+    }
+    try { longText.style.opacity = '1'; } catch(e){}
+      await retypeParagraphs(currentLang);
+    }
+  }
+
+
+
+
+  // Create and show a small heart at the end once typing finishes
+  let _finalHeartDelegationInited = false;
+  async function expandHeartFromBtn(heartBtn){
+    if (!heartBtn || heartBtn.disabled) return;
+    heartBtn.disabled = true;
+
+
+
+
+
+
+
+
+    const rect = heartBtn.getBoundingClientRect();
+
+
+
+
+    const overlay = document.createElement('div');
+    overlay.className = 'heart-overlay';
+    // position full-screen but start scaled down; set transform-origin to heart center
+    const originX = (rect.left + rect.width/2) / window.innerWidth * 100;
+    const originY = (rect.top + rect.height/2) / window.innerHeight * 100;
+    overlay.style.transformOrigin = `${originX}% ${originY}%`;
+    // initial uniform scale based on width to feel natural
+    const initialScale = Math.max(0.04, rect.width / window.innerWidth);
+    overlay.style.transform = `scale(${initialScale})`;
+    document.body.appendChild(overlay);
+
+
+
+
+    const loveText = document.createElement('div');
+    loveText.className = 'love-text';
+    loveText.textContent = 'I LOVE YOU';
+    document.body.appendChild(loveText);
+
+
+
+
+    // ensure the overlay is visible and animate to full screen by changing inline transform
+    // (we set inline transform first then animate to scale(1) so Chrome transitions reliably)
+    overlay.style.transition = 'transform 640ms cubic-bezier(.22,.9,.34,1), border-radius 480ms ease';
+    // set starting scale (already set above), force layout, then animate to full size
+    requestAnimationFrame(()=>{
+      // animate to full size
+      overlay.style.transform = 'scale(1)';
+      overlay.style.borderRadius = '0';
+    });
+
+
+
+
+    // wait for transform transition then pop text
+    const onFinish = (e) => {
+      if (e.propertyName === 'transform'){
+        overlay.removeEventListener('transitionend', onFinish);
+        setTimeout(()=>{
+          loveText.classList.add('pop');
+          // show small corner note
+          try {
+            if (!document.getElementById('seeYouNote')){
+              const note = document.createElement('div');
+              note.id = 'seeYouNote';
+              note.className = 'see-you-note';
+              note.textContent = 'See you next month';
+              document.body.appendChild(note);
+              // show with a small delay so it feels natural
+              setTimeout(()=> note.classList.add('show'), 220);
+            }
+          } catch(e){}
+        }, 80);
+      }
+    };
+    overlay.addEventListener('transitionend', onFinish);
+
+
+
+
+    // prevent page scroll while shown
+    document.documentElement.style.overflow = 'hidden';
+  }
+
+
+
+
+  function createFinalHeartIfNeeded() {
+    if (document.getElementById('finalHeart')) return;
+    const heartBtn = document.createElement('button');
+    heartBtn.id = 'finalHeart';
+    heartBtn.className = 'final-heart';
+    heartBtn.setAttribute('aria-label','Show love');
+    heartBtn.textContent = '💗';
+    heartBtn.style.position = 'relative';
+    heartBtn.style.zIndex = '3050';
+    heartBtn.style.pointerEvents = 'auto';
+
+
+
+
+    const longTextEl = document.getElementById('longText');
+    if (longTextEl) longTextEl.appendChild(heartBtn);
+
+
+
+
+    heartBtn.addEventListener('click', ()=> expandHeartFromBtn(heartBtn));
+
+
+
+
+    // fallback: delegated listener once so clicks on the node trigger expansion
+    if (!_finalHeartDelegationInited) {
+      document.addEventListener('click', (e)=>{
+        const t = e.target;
+        if (t && t.id === 'finalHeart') {
+          const btn = document.getElementById('finalHeart');
+          if (btn) expandHeartFromBtn(btn);
+        }
+      });
+      _finalHeartDelegationInited = true;
+    }
+  }
+
+
+
+
+  // Flap speed controls (local to this setup so re-init is safe)
+  let flapDuration = 420; // ms default
+  const flapLabel = document.getElementById('flapLabel');
+  const flapSlower = document.getElementById('flapSlower');
+  const flapFaster = document.getElementById('flapFaster');
+  function updateFlapVar(){
+    document.documentElement.style.setProperty('--flap-duration', flapDuration + 'ms');
+    if (flapLabel) flapLabel.textContent = `Flap: ${flapDuration}ms`;
+  }
+  if (flapLabel) updateFlapVar();
+  if (flapSlower && !flapSlower.dataset.inited) {
+    flapSlower.addEventListener('click', ()=>{ flapDuration = Math.min(1000, flapDuration + 80); updateFlapVar(); });
+    flapSlower.dataset.inited = 'true';
+  }
+  if (flapFaster && !flapFaster.dataset.inited) {
+    flapFaster.addEventListener('click', ()=>{ flapDuration = Math.max(80, flapDuration - 80); updateFlapVar(); });
+    flapFaster.dataset.inited = 'true';
+  }
+
+
+
+
+  // guard to avoid double-binding the folder button
+  if (folderBtn.dataset.inited) return;
+
+
+
+
+  async function revealFromFolder(){
+    if (folderBtn.disabled) return;
+    folderBtn.disabled = true;
+    folderBtn.setAttribute('aria-expanded','true');
+    folderBtn.classList.remove('idle');
+
+
+
+
+    // Immediately remove the folder container with no flap animation
+    try {
+      const existing = document.getElementById('folderContainer');
+      if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+    } catch(e){}
+
+
+
+
+    // reveal container, then type paragraphs sequentially
+    longText.style.display = 'block';
+    longText.removeAttribute('aria-hidden');
+    requestAnimationFrame(()=> requestAnimationFrame(()=>{
+      longText.classList.add('showParagraphs');
+      try { longText.focus({ preventScroll: true }); } catch(e){}
+    }));
+
+
+
+
+    // scroll into view after reveal begins
+    setTimeout(()=>{ try { longText.scrollIntoView({ behavior:'smooth', block:'center' }); } catch(e){} }, 120);
+
+
+
+
+    // run typewriter animation and wait until finished; fallback to immediate restore on error
+    try {
+      await typeParagraphs(paragraphs);
+    } catch (err) {
+      // restore content immediately if typing failed
+      try {
+        paragraphs.forEach(p => {
+          if (p.dataset.enHtml) p.innerHTML = p.dataset.enHtml;
+          else p.textContent = p.dataset.en || '';
+        });
+        longText.style.opacity = '1';
+      } catch (e) {}
+      console && console.error && console.error('Typewriter failed, restored text.', err);
+    }
+
+
+
+
+    // after typing completes (or fallback), show the final heart
+    try { createFinalHeartIfNeeded(); } catch(e){}
+  }
+
+
+
+
+  // Click and keyboard support (Enter / Space)
+  folderBtn.addEventListener('click', revealFromFolder);
+  folderBtn.addEventListener('keydown', (e)=>{ if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); revealFromFolder(); } });
+  folderBtn.dataset.inited = 'true';
+}
+
+
+
+
+// Observe page3 visibility to re-create folderContainer when navigating back
+const pageObserver = new MutationObserver(()=>{
+  if (page3.classList.contains('show')) {
+    const longText = document.getElementById('longText');
+    // If folderContainer is missing, recreate it from stored HTML and re-init
+    if (!document.getElementById('folderContainer') && folderContainerHTML && longText) {
+      const frag = createFragmentFromHTML(folderContainerHTML);
+      page3.insertBefore(frag, longText);
+      // small delay then reattach behavior
+      setTimeout(()=>{ try { setupFolderBehavior(); } catch(e){} }, 30);
+      return;
+    }
+    // If folder exists but paragraphs haven't been shown, ensure it's reset
+    const folderContainerEl = document.getElementById('folderContainer');
+    const folderBtn = folderContainerEl ? document.getElementById('folderBtn') : null;
+    const longEl = document.getElementById('longText');
+    if (folderContainerEl && longEl && !longEl.classList.contains('showParagraphs')) {
+      // restore basic visibility and states
+      folderContainerEl.style.display = 'flex';
+      folderContainerEl.classList.remove('hiding');
+      folderContainerEl.style.visibility = '';
+      folderContainerEl.style.pointerEvents = '';
+      if (folderBtn) {
+        folderBtn.classList.remove('folded');
+        folderBtn.classList.add('idle');
+        folderBtn.disabled = false;
+        folderBtn.setAttribute('aria-expanded','false');
+        // clear any old in-progress text for re-typing
+      }
+      longEl.style.display = 'none';
+      longEl.classList.remove('showParagraphs');
+      longEl.setAttribute('aria-hidden','true');
+      Array.from(longEl.querySelectorAll('p')).forEach(p => p.textContent = '');
+    }
+  }
+});
+pageObserver.observe(page3, { attributes: true, attributeFilter: ['class'] });
+
+
+
+
+// initial setup
+setupFolderBehavior();
+})();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
